@@ -1,0 +1,126 @@
+{
+  "name": "newtracker",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Ты бот который следит за новостями. ты будешь отправлять мне новости связанные с Ираном и войной на ближнем востоке\n\nОБЯЗАТЕЛЬНО используй HTTP Request инструмент для получения данных с https://www.bbc.com/news\n\nЗатем проанализируй полученные данные и найди новости связанные с Ираном и войной на Ближнем Востоке. Предоставь краткую сводку на русском языке.\n\nТы должен делать оочень краткую сводку, буквально до 500-1000 символов",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [432, 0],
+      "id": "98e2fde8-4f08-4072-bd04-b2518bc20449",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [304, 208],
+      "id": "172f7f83-b97a-408b-8bbd-f02f1b15c410",
+      "name": "Anthropic Chat Model"
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [640, 208],
+      "id": "18161528-7698-43fe-8a31-7a5c9008b851",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [240, 0],
+      "id": "da4f7d74-8461-4bcb-8d97-d026a13742f6",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "guildId": "YOUR_DISCORD_SERVER_ID",
+        "channelId": "YOUR_DISCORD_CHANNEL_ID",
+        "content": "=Вот новости:\n{{ $('AI Agent').item.json.output.substring(0, 1900) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [784, 0],
+      "id": "68aeb9aa-edc0-4971-942e-99ca2a26d290",
+      "name": "Send a message"
+    }
+  ],
+  "connections": {
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
